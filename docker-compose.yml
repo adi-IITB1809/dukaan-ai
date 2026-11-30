@@ -1,0 +1,9 @@
+services:
+  dukaanai:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DB_PATH: /data/khata.db
+    volumes: ["khata:/data"]
+volumes:
+  khata:
