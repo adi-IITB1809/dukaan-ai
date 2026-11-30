@@ -5,7 +5,7 @@ C = {"Gupta ji": ("गुप्ता जी", ["gupta", "गुप्ता"], 
 W = {"एक":1,"ek":1,"दो":2,"do":2,"तीन":3,"teen":3,"चार":4,"char":4,"पाँच":5,"पांच":5,"paanch":5,"panch":5,"छह":6,"सात":7,"saat":7,"आठ":8,"aath":8,"नौ":9,"nau":9,"दस":10,"das":10}
 
 def db():
-    os.makedirs(os.path.dirname(DB), exist_ok=True)
+    os.makedirs(os.path.dirname(DB) or ".", exist_ok=True)
     c = sqlite3.connect(DB); c.row_factory = sqlite3.Row
     c.execute("create table if not exists h(id text primary key, ts real, speaker text, kind text, customer text, amount int)")
     if not c.execute("select 1 from h limit 1").fetchone():
