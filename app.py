@@ -13,9 +13,21 @@ import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+<<<<<<< HEAD
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("DB_PATH", "/data/khata.db")
 IST_OFFSET = 19800  # seconds; "today" means today in India
+=======
+def db():
+    os.makedirs(os.path.dirname(DB) or ".", exist_ok=True)
+    c = sqlite3.connect(DB); c.row_factory = sqlite3.Row
+    c.execute("create table if not exists h(id text primary key, ts real, speaker text, kind text, customer text, amount int)")
+    if not c.execute("select 1 from h limit 1").fetchone():
+        for k, v in C.items():
+            if v[2]: c.execute("insert into h values(?,?,?,?,?,?)", (str(uuid.uuid4()), time.time(), "Shop", "opening", k, v[2]))
+        c.commit()
+    return c
+>>>>>>> 3839f58ad8882791866cabf03ad8b02fc81443cd
 
 # name -> (Hindi name, aliases heard in speech, opening udhaar)
 CUSTOMERS = {
