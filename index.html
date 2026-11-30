@@ -1,26 +1,49 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DukaanAI</title>
-<style>:root{--ink:#14213d;--paper:#f4f7fb;--red:#a4262c;--ok:#1b7f5c;--rule:#d5dce8}
-@media(prefers-color-scheme:dark){:root{--ink:#e8eefc;--paper:#0f1626;--red:#ff8a8f;--ok:#4fd1a1;--rule:#2a3550}}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 "Noto Sans Devanagari",system-ui,sans-serif;padding:16px;max-width:640px;margin:auto}
-h1{font-size:26px;margin:4px 0}header{display:flex;justify-content:space-between;align-items:center}select,input{font:inherit;padding:8px;border:1px solid var(--rule);border-radius:8px;background:transparent;color:inherit}
-#mic{display:block;margin:20px auto;width:128px;height:128px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);font-size:44px;cursor:pointer}#mic.on{outline:6px solid var(--ok)}
-#heard{color:#667;min-height:1.5em;text-align:center}#say{font-size:22px;text-align:center;min-height:2em}
-#card{display:none;border:2px solid var(--ink);border-radius:12px;padding:14px;margin:12px 0;text-align:center}#card button{font:inherit;font-size:20px;padding:10px 26px;margin:6px;border:0;border-radius:8px;color:#fff;cursor:pointer}#y{background:var(--ok)}#n{background:var(--red)}
-h2{font-size:18px;border-bottom:2px solid var(--ink);padding-bottom:4px;margin-top:24px}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rule)}.debt{color:var(--red);font-weight:700}small{opacity:.7}form{display:flex;gap:8px;margin-top:8px}form input{flex:1}</style></head><body>
-<header><h1>DukaanAI · दुकान खाता</h1><select id="who"><option>Raju</option><option>Meena</option></select></header>
-<button id="mic" aria-label="बोलिए">🎤</button><div id="heard"></div><div id="say">माइक दबाकर बोलिए: "गुप्ता जी के 500 रुपये लिखो"</div>
-<div id="card"><div id="cardtext"></div><button id="y">हाँ</button><button id="n">नहीं</button></div>
-<form id="f"><input id="t" placeholder="या यहाँ टाइप करें (माइक न चले तो)"><button>भेजें</button></form>
-<h2>उधार</h2><div id="cust"></div><h2>History</h2><div id="hist"></div>
-<script>const $=s=>document.querySelector(s),R=window.SpeechRecognition||window.webkitSpeechRecognition;let pending=null;
-const api=(u,b)=>fetch(u,b&&{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
-const say=t=>new Promise(r=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="hi-IN";u.onend=r;speechSynthesis.speak(u);setTimeout(r,9000)});
-const listen=()=>new Promise((res,rej)=>{if(!R)return rej();const r=new R();r.lang="hi-IN";r.onresult=e=>res(e.results[0][0].transcript);r.onerror=rej;r.onend=()=>res("");r.start()});
-async function refresh(){const s=await api("/api/state");$("#cust").innerHTML=s.customers.map(c=>`<div class=row><span>${c.hi} <small>${c.name}</small></span><span class="${c.balance>0?"debt":""}">₹${c.balance}</span></div>`).join("");
-$("#hist").innerHTML=s.history.map(h=>`<div class=row><span>${h.customer} · ${h.kind} ₹${h.amount}</span><small>${h.speaker} · ${new Date(h.ts*1e3).toLocaleTimeString()}</small></div>`).join("")}
-async function submit(text){$("#heard").textContent="सुना: "+text;const d=await api("/api/parse",{text});$("#say").textContent=d.say;pending=d.pending||null;
-$("#card").style.display=pending?"block":"none";if(pending)$("#cardtext").textContent=d.say;await say(d.say);if(pending)try{const a=await listen();if(/हाँ|हां|haan|ठीक|सही|yes/i.test(a))decide(1);else if(/नहीं|nahi|गलत/i.test(a))decide(0)}catch{}}
-async function decide(ok){if(!pending)return;const p=pending;pending=null;$("#card").style.display="none";if(!ok){$("#say").textContent="रद्द किया";return say("रद्द किया")}
-const d=await api("/api/confirm",{pending:p,speaker:$("#who").value});$("#say").textContent=d.say;refresh();say(d.say)}
-$("#mic").onclick=async()=>{$("#mic").classList.add("on");try{submit(await listen())}catch{$("#say").textContent="माइक उपलब्ध नहीं, नीचे टाइप करें"}$("#mic").classList.remove("on")};
-$("#y").onclick=()=>decide(1);$("#n").onclick=()=>decide(0);$("#f").onsubmit=e=>{e.preventDefault();if($("#t").value)submit($("#t").value);$("#t").value=""};refresh();</script></body></html>
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DukaanAI</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>DukaanAI <span>दुकान खाता</span></h1>
+    <label>बोलने वाला
+      <select id="who">
+        <option>Raju</option>
+        <option>Meena</option>
+      </select>
+    </label>
+  </header>
+
+  <button id="mic" aria-label="बोलिए">🎤</button>
+  <div id="heard"></div>
+  <div id="say">माइक दबाकर बोलिए: "गुप्ता जी के 500 रुपये लिखो"</div>
+
+  <div id="card">
+    <div id="cardtext"></div>
+    <button id="yes">हाँ</button>
+    <button id="no">नहीं</button>
+  </div>
+
+  <form id="typed">
+    <input id="text" placeholder="या यहाँ टाइप करें (माइक न चले तो)">
+    <button>भेजें</button>
+  </form>
+
+  <h2>उधार</h2>
+  <div id="customers"></div>
+
+  <h2>स्टॉक</h2>
+  <div id="items"></div>
+
+  <h2>मँगवाना है</h2>
+  <div id="restock"></div>
+
+  <h2>History</h2>
+  <div id="history"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

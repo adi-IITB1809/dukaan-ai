@@ -1,0 +1,154 @@
+/* Colours are variables so the page follows the phone's light or dark mode. */
+:root {
+  --ink: #14213d;
+  --paper: #f4f7fb;
+  --red: #a4262c;
+  --green: #1b7f5c;
+  --amber: #b36b00;
+  --rule: #d5dce8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8eefc;
+    --paper: #0f1626;
+    --red: #ff8a8f;
+    --green: #4fd1a1;
+    --amber: #ffb54d;
+    --rule: #2a3550;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: auto;
+  max-width: 640px;
+  padding: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 18px/1.5 "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  margin: 4px 0;
+  font-size: 26px;
+}
+
+h1 span {
+  font-size: 16px;
+  opacity: 0.7;
+}
+
+h2 {
+  margin-top: 24px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 18px;
+}
+
+select,
+input {
+  padding: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+#mic {
+  display: block;
+  margin: 20px auto;
+  width: 128px;
+  height: 128px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 44px;
+  cursor: pointer;
+}
+
+#mic.on {
+  outline: 6px solid var(--green);
+}
+
+#heard {
+  min-height: 1.5em;
+  text-align: center;
+  opacity: 0.7;
+}
+
+#say {
+  min-height: 2em;
+  text-align: center;
+  font-size: 22px;
+}
+
+#card {
+  display: none;
+  margin: 12px 0;
+  padding: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  text-align: center;
+}
+
+#card button {
+  margin: 6px;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+#yes {
+  background: var(--green);
+}
+
+#no {
+  background: var(--red);
+}
+
+form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+form input {
+  flex: 1;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.debt {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.low {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+small {
+  opacity: 0.7;
+}
